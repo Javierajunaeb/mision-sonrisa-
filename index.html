@@ -1,0 +1,62 @@
+index.html 
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Misión Sonrisa</title>
+<style>
+body { font-family: Arial; text-align: center; background: #e3f2fd; }
+button { padding: 15px; margin: 10px; font-size: 18px; }
+</style>
+</head>
+
+<body>
+
+<h1>🦷 Misión Sonrisa</h1>
+<p id="pregunta"></p>
+
+<button onclick="respuesta(true)">Verdadero</button>
+<button onclick="respuesta(false)">Falso</button>
+
+<h2 id="resultado"></h2>
+<h3>Puntaje: <span id="puntaje">0</span></h3>
+
+<script>
+let preguntas = [
+{texto: "Debo lavarme los dientes antes de dormir", correcta: true},
+{texto: "El dulce protege mis dientes", correcta: false},
+{texto: "El hilo dental es importante", correcta: true},
+{texto: "Solo me lavo si me duele", correcta: false}
+];
+
+let i = 0;
+let puntos = 0;
+
+function cargarPregunta() {
+document.getElementById("pregunta").innerText = preguntas[i].texto;
+}
+
+function respuesta(valor) {
+if (valor === preguntas[i].correcta) {
+puntos += 10;
+document.getElementById("resultado").innerText = "✅ Bien!";
+} else {
+puntos -= 5;
+document.getElementById("resultado").innerText = "❌ Intenta otra vez";
+}
+
+document.getElementById("puntaje").innerText = puntos;
+i++;
+
+if (i < preguntas.length) {
+setTimeout(cargarPregunta, 1000);
+} else {
+document.getElementById("pregunta").innerText = "🎉 Juego terminado!";
+}
+}
+
+cargarPregunta();
+</script>
+
+</body>
+</html>
