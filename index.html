@@ -1,61 +1,137 @@
-index.html 
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Misión Sonrisa</title>
+<title>Misión Sonrisa Arcade</title>
+
 <style>
-body { font-family: Arial; text-align: center; background: #e3f2fd; }
-button { padding: 15px; margin: 10px; font-size: 18px; }
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial;
+  background: linear-gradient(#4facfe, #00f2fe);
+  color: white;
+  text-align: center;
+}
+
+#game {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+#player {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  font-size: 50px;
+  transform: translateX(-50%);
+}
+
+.item {
+  position: absolute;
+  font-size: 40px;
+}
+
+#score, #lives {
+  position: absolute;
+  top: 10px;
+  font-size: 20px;
+}
+
+#score { left: 10px; }
+#lives { right: 10px; }
 </style>
+
 </head>
 
 <body>
 
-<h1>🦷 Misión Sonrisa</h1>
-<p id="pregunta"></p>
+<div id="game">
+  <div id="score">⭐ 0</div>
+  <div id="lives">❤️ 3</div>
+  <div id="player">🦷</div>
+</div>
 
-<button onclick="respuesta(true)">Verdadero</button>
-<button onclick="respuesta(false)">Falso</button>
-
-<h2 id="resultado"></h2>
-<h3>Puntaje: <span id="puntaje">0</span></h3>
+<audio id="good" src="https://www.soundjay.com/button/button-4.mp3"></audio>
+<audio id="bad" src="https://www.soundjay.com/button/button-10.mp3"></audio>
 
 <script>
-let preguntas = [
-{texto: "Debo lavarme los dientes antes de dormir", correcta: true},
-{texto: "El dulce protege mis dientes", correcta: false},
-{texto: "El hilo dental es importante", correcta: true},
-{texto: "Solo me lavo si me duele", correcta: false}
-];
+let player = document.getElementById("player");
+let score = 0;
+let lives = 3;
 
-let i = 0;
-let puntos = 0;
+let goodItems = ["🍎","🪥","🥦"];
+let badItems = ["🍭","🥤","🍩"];
 
-function cargarPregunta() {
-document.getElementById("pregunta").innerText = preguntas[i].texto;
+document.addEventListener("mousemove", (e) => {
+  player.style.left = e.clientX + "px";
+});
+
+document.addEventListener("touchmove", (e) => {
+  player.style.left = e.touches[0].clientX + "px";
+});
+
+function createItem() {
+  let item = document.createElement("div");
+  item.classList.add("item");
+
+  let isGood = Math.random() > 0.5;
+  item.innerText = isGood 
+    ? goodItems[Math.floor(Math.random()*goodItems.length)]
+    : badItems[Math.floor(Math.random()*badItems.length)];
+
+  item.dataset.good = isGood;
+
+  item.style.left = Math.random() * window.innerWidth + "px";
+  item.style.top = "0px";
+
+  document.getElementById("game").appendChild(item);
+
+  let fall = setInterval(() => {
+    let top = parseInt(item.style.top);
+    item.style.top = top + 5 + "px";
+
+    let playerRect = player.getBoundingClientRect();
+    let itemRect = item.getBoundingClientRect();
+
+    if (
+      itemRect.bottom > playerRect.top &&
+      itemRect.left < playerRect.right &&
+      itemRect.right > playerRect.left
+    ) {
+      if (item.dataset.good === "true") {
+        score += 10;
+        document.getElementById("good").play();
+      } else {
+        lives -= 1;
+        document.getElementById("bad").play();
+      }
+
+      updateUI();
+      item.remove();
+      clearInterval(fall);
+    }
+
+    if (top > window.innerHeight) {
+      item.remove();
+      clearInterval(fall);
+    }
+
+  }, 30);
 }
 
-function respuesta(valor) {
-if (valor === preguntas[i].correcta) {
-puntos += 10;
-document.getElementById("resultado").innerText = "✅ Bien!";
-} else {
-puntos -= 5;
-document.getElementById("resultado").innerText = "❌ Intenta otra vez";
+function updateUI() {
+  document.getElementById("score").innerText = "⭐ " + score;
+  document.getElementById("lives").innerText = "❤️ " + lives;
+
+  if (lives <= 0) {
+    alert("💀 Fin del juego\nPuntaje: " + score);
+    location.reload();
+  }
 }
 
-document.getElementById("puntaje").innerText = puntos;
-i++;
-
-if (i < preguntas.length) {
-setTimeout(cargarPregunta, 1000);
-} else {
-document.getElementById("pregunta").innerText = "🎉 Juego terminado!";
-}
-}
-
-cargarPregunta();
+setInterval(createItem, 1000);
 </script>
 
 </body>
